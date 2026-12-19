@@ -1,0 +1,107 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.4.0-rc.6",
+  "id": "parameter-hints-below",
+  "title": "Show parameter hints below the cursor, set in editor.parameterHints.position…",
+  "app": "microsoft/vscode",
+  "upstream": "https://github.com/microsoft/vscode",
+  "base": {
+    "ref": "1.151.0",
+    "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "below",
+      "run": "node \"$MODJOLT_CHECKS/parameter-hints.mjs\" below",
+      "timeout": 300
+    },
+    {
+      "name": "suggest",
+      "run": "node \"$MODJOLT_CHECKS/parameter-hints.mjs\" suggest",
+      "timeout": 300
+    },
+    {
+      "name": "above-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/parameter-hints.mjs\" above",
+      "timeout": 300
+    }
+  ],
+  "files": [
+    "src/vs/editor/common/config/editorOptions.ts",
+    "src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts",
+    "src/vs/monaco.d.ts"
+  ],
+  "guards": [
+    "above-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "below",
+      "suggest"
+    ],
+    "guards": [
+      "above-unchanged"
+    ],
+    "on": {
+      "version": "1.151.0",
+      "commit": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+      "os": "darwin-arm64",
+      "osVersion": "27.3",
+      "node": "24.22.3",
+      "date": "2026-12-19"
+    },
+    "record": {
+      "status": "verified",
+      "state": "verified",
+      "ref": "1.151.0",
+      "commit": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+      "content": "94fe1031299825dcccc3449726df26e510cf8ed42afa80c4aa825d64ca0e57db",
+      "refKind": "tag",
+      "env": {
+        "os": "darwin",
+        "arch": "arm64",
+        "where": "host",
+        "osVersion": "27.3"
+      },
+      "checks": [
+        {
+          "name": "below",
+          "role": "proof",
+          "result": "pass"
+        },
+        {
+          "name": "suggest",
+          "role": "proof",
+          "result": "pass"
+        },
+        {
+          "name": "above-unchanged",
+          "role": "guard",
+          "result": "pass"
+        }
+      ],
+      "date": "2026-12-19",
+      "exact": true
+    }
+  },
+  "setup": {
+    "install": "mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH=\"$PWD/.build/bin:$PATH\" pnpm install --frozen-lockfile",
+    "test": "npm test",
+    "hints": [],
+    "build": "mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH=\"$PWD/.build/bin:$PATH\" node build/next/build-fast.ts"
+  },
+  "hash": "94fe1031299825dcccc3449726df26e510cf8ed42afa80c4aa825d64ca0e57db",
+  "listing": {
+    "description": "Show parameter hints below the cursor, set in editor.parameterHints.position…, for microsoft/vscode 1.151.0. Community mod. Not reviewed by ModJolt. Runs on macOS. Linux not recorded.",
+    "topics": [
+      "vibe-modding",
+      "modjolt-mod",
+      "vscode-mod",
+      "vscode",
+      "javascript"
+    ]
+  }
+}

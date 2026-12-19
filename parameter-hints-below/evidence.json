@@ -1,0 +1,16 @@
+{
+  "note": "Selected by the author for this page. A selection is not an approval: publishing needs the person's own approval of the exact plan, in their own terminal.",
+  "approved": [
+    {
+      "file": "evidence/parameter-hints-below.png",
+      "alt": "VS Code with the parameter hints below mod: the cursor is inside a sendEmail call on line 19, the parameter hints for sendEmail show below that line, and the lines above it, with the variables the cal",
+      "approved": true,
+      "size": 243129,
+      "sha256": "b48da3807972aa8a485c729a8702ad036b9c5b8a7708e8ca92447081a48a17a9",
+      "record": {
+        "content": "94fe1031299825dcccc3449726df26e510cf8ed42afa80c4aa825d64ca0e57db",
+        "date": "2026-12-19"
+      }
+    }
+  ]
+}

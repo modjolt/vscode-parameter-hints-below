@@ -1,0 +1,112 @@
+diff --git a/src/vs/editor/common/config/editorOptions.ts b/src/vs/editor/common/config/editorOptions.ts
+index dd94010cdd9719079a5a2814d92ee3d4610e4ba5..cb8bc9735bc8a6e51c632d1d68cd0d7f7ab1a0af 100644
+--- a/src/vs/editor/common/config/editorOptions.ts
++++ b/src/vs/editor/common/config/editorOptions.ts
+@@ -3856,6 +3856,11 @@ export interface IEditorParameterHintOptions {
+ 	 * Defaults to false.
+ 	 */
+ 	cycle?: boolean;
++	/**
++	 * Where parameter hints show: above the cursor or below it.
++	 * Defaults to 'above'.
++	 */
++	position?: 'above' | 'below';
+ }
+ 
+ /**
+@@ -3868,7 +3873,8 @@ class EditorParameterHints extends BaseEditorOption<EditorOption.parameterHints,
+ 	constructor() {
+ 		const defaults: InternalParameterHintOptions = {
+ 			enabled: true,
+-			cycle: true
++			cycle: true,
++			position: 'above'
+ 		};
+ 		super(
+ 			EditorOption.parameterHints, 'parameterHints', defaults,
+@@ -3883,6 +3889,16 @@ class EditorParameterHints extends BaseEditorOption<EditorOption.parameterHints,
+ 					default: defaults.cycle,
+ 					description: nls.localize('parameterHints.cycle', "Controls whether the parameter hints menu cycles or closes when reaching the end of the list.")
+ 				},
++				'editor.parameterHints.position': {
++					type: 'string',
++					enum: ['above', 'below'],
++					enumDescriptions: [
++						nls.localize('parameterHints.position.above', "Above the cursor, or below it when there is no room above."),
++						nls.localize('parameterHints.position.below', "Below the cursor, so the code above stays in view; above it when there is no room below, or while suggestions are showing below.")
++					],
++					default: defaults.position,
++					description: nls.localize('parameterHints.position', "Controls whether parameter hints show above or below the cursor.")
++				},
+ 			}
+ 		);
+ 	}
+@@ -3894,7 +3910,8 @@ class EditorParameterHints extends BaseEditorOption<EditorOption.parameterHints,
+ 		const input = _input as Unknown<IEditorParameterHintOptions>;
+ 		return {
+ 			enabled: boolean(input.enabled, this.defaultValue.enabled),
+-			cycle: boolean(input.cycle, this.defaultValue.cycle)
++			cycle: boolean(input.cycle, this.defaultValue.cycle),
++			position: stringSet<'above' | 'below'>(input.position, this.defaultValue.position, ['above', 'below'])
+ 		};
+ 	}
+ }
+diff --git a/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts b/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts
+index 76e7752474f06fdc303856f20dcec2a4291600dd..deeff6b04688f2f19386cb0eed59870f150a49a6 100644
+--- a/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts
++++ b/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts
+@@ -28,6 +28,8 @@ import { listHighlightForeground, registerColor } from '../../../../platform/the
+ import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+ import { ThemeIcon } from '../../../../base/common/themables.js';
+ 
++const SUGGEST_WIDGET_VISIBLE = new Set(['suggestWidgetVisible']);
++
+ const $ = dom.$;
+ 
+ const parameterHintsNextIcon = registerIcon('parameter-hints-next', Codicon.chevronDown, nls.localize('parameterHintsNextIcon', 'Icon for show next parameter hint.'));
+@@ -65,8 +67,18 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
+ 
+ 		this.keyVisible = Context.Visible.bindTo(contextKeyService);
+ 		this.keyMultipleSignatures = Context.MultipleSignatures.bindTo(contextKeyService);
++
++		// Shown below the cursor, the hints move above it while suggestions show below
++		this._register(contextKeyService.onDidChangeContext(e => {
++			if (this.visible && e.affectsSome(SUGGEST_WIDGET_VISIBLE) && this.editor.getOption(EditorOption.parameterHints).position === 'below') {
++				this.editor.layoutContentWidget(this);
++			}
++		}));
++		this.suggestVisible = () => contextKeyService.getContextKeyValue<boolean>('suggestWidgetVisible') === true;
+ 	}
+ 
++	private readonly suggestVisible: () => boolean;
++
+ 	private createParameterHintDOMNodes() {
+ 		const element = $('.editor-widget.parameter-hints-widget');
+ 		const wrapper = dom.append(element, $('.phwrapper'));
+@@ -175,7 +187,9 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
+ 		if (this.visible) {
+ 			return {
+ 				position: this.editor.getPosition(),
+-				preference: [ContentWidgetPositionPreference.ABOVE, ContentWidgetPositionPreference.BELOW]
++				preference: this.editor.getOption(EditorOption.parameterHints).position === 'below' && !this.suggestVisible()
++					? [ContentWidgetPositionPreference.BELOW, ContentWidgetPositionPreference.ABOVE]
++					: [ContentWidgetPositionPreference.ABOVE, ContentWidgetPositionPreference.BELOW]
+ 			};
+ 		}
+ 		return null;
+diff --git a/src/vs/monaco.d.ts b/src/vs/monaco.d.ts
+index d5efde3ee843fdb46914ed565eb8b31283971398..59b4a0d99a17faa738bbb77026ac3ca8373daab9 100644
+--- a/src/vs/monaco.d.ts
++++ b/src/vs/monaco.d.ts
+@@ -4645,6 +4645,11 @@ declare namespace monaco.editor {
+ 		 * Defaults to false.
+ 		 */
+ 		cycle?: boolean;
++		/**
++		 * Where parameter hints show: above the cursor or below it.
++		 * Defaults to 'above'.
++		 */
++		position?: 'above' | 'below';
+ 	}
+ 
+ 	export type QuickSuggestionsValue = 'on' | 'inline' | 'off' | 'offWhenInlineCompletions';
