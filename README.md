@@ -37,7 +37,7 @@ Nothing from the mod runs until you approve it in your own terminal. The link is
 
 ## What it does and does not do
 
-**The setting.** `editor.parameterHints.position` is `above` (as before, the default) or `below`. It can be set per language, like other editor settings, and applies at once.
+**The setting.** `editor.parameterHints.position` is `above` (as before, the default) or `below`. It applies at once.
 
 **With `below`.** The hints show right under the line you type on, so the lines above it stay in view. Two exceptions put them above, as before: when there is no room below (at the bottom of the editor), and while the suggestions list is open, since it shows below the line too. When the list closes, the hints move back below.
 
